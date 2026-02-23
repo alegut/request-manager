@@ -1,0 +1,24 @@
+:root {
+  /* brand */
+  --color-brand-500: 59 130 246;
+  --color-brand-600: 37 99 235;
+
+  /* semantic */
+  --color-bg: 255 255 255;
+  --color-surface: 244 244 245;
+  --color-text: 24 24 27;
+  --color-muted: 113 113 122;
+
+  --color-success: 34 197 94;
+  --color-warning: 234 179 8;
+  --color-error: 239 68 68;
+
+  /* radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* shadow */
+  --shadow-sm: 0 1px 2px rgba(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px rgba(0 0 0 / 0.1);
+}

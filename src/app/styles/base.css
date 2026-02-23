@@ -1,0 +1,9 @@
+@layer base {
+  body {
+    @apply bg-[rgb(var(--color-bg))] text-[rgb(var(--color-text))] antialiased;
+  }
+
+  button {
+    @apply focus:outline-none;
+  }
+}

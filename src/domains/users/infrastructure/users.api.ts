@@ -1,5 +1,6 @@
 import type { EnterpriseApi } from '@/shared/net/api/enterprise-api'
 import type { User, UserId } from '../domain/user'
+import { UsersKeys } from './users.keys'
 
 export const USERS_LIST_KEY = 'users:list'
 export const USERS_SEARCH_KEY = 'users:search'
@@ -11,25 +12,27 @@ export type UsersApi = {
   search: (query: string) => Promise<User[]>
 }
 
+// const buildSearchKey = (query: string) => `${USERS_SEARCH_KEY}:${query.trim().toLowerCase()}`
+
 export const createUsersApi = (api: EnterpriseApi): UsersApi => {
   return {
     list: () =>
       api.call<User[]>('query', {
-        key: USERS_LIST_KEY,
+        key: UsersKeys.list(),
         method: 'GET',
         url: 'https://jsonplaceholder.typicode.com/users',
       }),
 
     getById: (id) =>
       api.call<User>('query', {
-        key: USER_DETAILS_KEY(id),
+        key: UsersKeys.details(id),
         method: 'GET',
         url: `https://jsonplaceholder.typicode.com/users/${id}`,
       }),
 
     search: async (query) => {
       const users = await api.call<User[]>('search', {
-        key: USERS_SEARCH_KEY,
+        key: UsersKeys.search(query),
         method: 'GET',
         url: 'https://jsonplaceholder.typicode.com/users',
       })

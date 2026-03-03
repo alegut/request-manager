@@ -1,48 +1,41 @@
 import { defineStore } from 'pinia'
-import { ref, inject } from 'vue'
-import type { User } from '../domain/user'
-import { toUserId } from '../domain/user'
-import { LoadUserUseCaseKey } from '../di/users.tokens'
+import { ref } from 'vue'
+import type { User, UserId } from '../domain/user'
+import type { LoadUserUseCase } from '../application/load-user.usecase'
 
 export type UserDetailsState =
   | { status: 'idle' }
-  | { status: 'loading'; id: number }
-  | { status: 'success'; data: User }
-  | { status: 'error'; error: string }
+  | { status: 'loading'; id: UserId }
+  | { status: 'success'; id: UserId; data: User }
+  | { status: 'error'; id: UserId; error: string }
 
-export const useUserDetailsStore = defineStore('userDetails', () => {
-  const useCase = inject(LoadUserUseCaseKey)
-  if (!useCase) throw new Error('LoadUserUseCase not provided')
+export const createUserDetailsStore = (deps: { loadUser: LoadUserUseCase }) => {
+  return defineStore('userDetails', () => {
+    const state = ref<UserDetailsState>({ status: 'idle' })
 
-  const state = ref<UserDetailsState>({ status: 'idle' })
+    const load = async (id: UserId) => {
+      state.value = { status: 'loading', id }
 
-  const loadFromRouteParam = async (raw: unknown) => {
-    if (typeof raw !== 'string') {
-      state.value = { status: 'error', error: 'Invalid route param' }
-      return
-    }
+      try {
+        const data = await deps.loadUser.execute(id)
 
-    const parsed = Number(raw)
+        // race protection
+        if (state.value.status === 'loading' && state.value.id === id) {
+          state.value = { status: 'success', id, data }
+        }
+      } catch (e) {
+        const message = e instanceof Error ? e.message : 'Unexpected error'
 
-    if (Number.isNaN(parsed)) {
-      state.value = { status: 'error', error: 'Invalid user id' }
-      return
-    }
-
-    const userId = toUserId(parsed)
-
-    state.value = { status: 'loading', id: parsed }
-
-    try {
-      const data = await useCase.execute(userId)
-      state.value = { status: 'success', data }
-    } catch (e) {
-      state.value = {
-        status: 'error',
-        error: e instanceof Error ? e.message : 'Unexpected error',
+        if (state.value.status === 'loading' && state.value.id === id) {
+          state.value = { status: 'error', id, error: message }
+        }
       }
     }
-  }
 
-  return { state, loadFromRouteParam }
-})
+    const reset = () => {
+      state.value = { status: 'idle' }
+    }
+
+    return { state, load, reset }
+  })
+}

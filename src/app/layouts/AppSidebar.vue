@@ -9,6 +9,8 @@ import { RouterLink } from 'vue-router'
       <ul>
         <li><RouterLink to="/users/search">Search</RouterLink></li>
         <li><RouterLink to="/users/list">List</RouterLink></li>
+        <li><RouterLink to="/users/infinite">Infinite Scroll Table</RouterLink></li>
+        <li><RouterLink to="/users/pagination">Paginated Table</RouterLink></li>
       </ul>
     </div>
 

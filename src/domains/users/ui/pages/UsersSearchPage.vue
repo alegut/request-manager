@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { useUsersSearchStore } from '../store/users-search.store'
+import { useApp } from '@/app/di/use-app'
 
-const store = useUsersSearchStore()
+const app = useApp()
+const store = app.users.useUsersSearchStore()
 
 const onInput = (e: Event) => {
   const value = (e.target as HTMLInputElement).value
@@ -19,7 +20,9 @@ const onInput = (e: Event) => {
 
     <ul v-if="store.state.status === 'success'">
       <li v-for="u in store.state.data" :key="u.id">
-        {{ u.name }}
+        <RouterLink :to="`/users/${u.id}`">
+          {{ u.name }}
+        </RouterLink>
       </li>
     </ul>
   </div>

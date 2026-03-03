@@ -33,6 +33,8 @@ export const createUsersSearchStore = (deps: { searchUsers: SearchUsersUseCase }
         if (state.value.status === 'loading' && state.value.query === query) {
           state.value = { status: 'error', query, error: message }
         }
+
+        throw e
       }
     }
 

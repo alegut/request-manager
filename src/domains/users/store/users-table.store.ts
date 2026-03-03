@@ -28,6 +28,8 @@ export const createUsersTableStore = (deps: { loadUsersPage: LoadUsersPageUseCas
         if (state.value.status === 'loading' && shallowParamsEqual(state.value.params, params)) {
           state.value = { status: 'error', params, error: message }
         }
+
+        throw e
       }
     }
 

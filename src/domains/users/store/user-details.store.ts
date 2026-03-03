@@ -29,6 +29,8 @@ export const createUserDetailsStore = (deps: { loadUser: LoadUserUseCase }) => {
         if (state.value.status === 'loading' && state.value.id === id) {
           state.value = { status: 'error', id, error: message }
         }
+
+        throw e
       }
     }
 

@@ -5,6 +5,7 @@ import type { UsersPageParams, UsersPageResult } from '../domain/user-list.types
 import type { UsersTableApi } from '../infrastructure/users.table.api'
 import { UsersTableKeys } from '../infrastructure/users.table.keys'
 import type { RequestManager } from '@/shared/net/request-manager'
+import { DomainError } from '@/shared/errors/domain-error'
 
 export type LoadUsersPageUseCase = {
   execute: (params: UsersPageParams) => Promise<UsersPageResult>
@@ -29,7 +30,15 @@ export const createLoadUsersPageUseCase = (deps: {
      * о retry / cache / breaker —
      * это responsibility infrastructure.
      */
-    return deps.api.getPage(params)
+    try {
+      return await deps.api.getPage(params)
+    } catch {
+      throw new DomainError('Failed to load users', 'NETWORK_ERROR', {
+        domain: 'users',
+        useCase: 'loadUsersPage',
+        params: { page: params.page, pageSize: params.pageSize },
+      })
+    }
   }
 
   return { execute, cancel }

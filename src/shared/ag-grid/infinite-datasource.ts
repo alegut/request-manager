@@ -1,5 +1,7 @@
 import type { IDatasource, IGetRowsParams } from 'ag-grid-community'
 
+import { presentError } from '@/shared/errors/present-error'
+
 export type InfiniteLoadParams = {
   startRow: number
   endRow: number
@@ -59,11 +61,12 @@ export const createInfiniteDatasource = <T>(
       }
 
       params.successCallback(result.rows, result.total ?? -1)
-    } catch {
+    } catch (error) {
       if (destroyed || controller.signal.aborted || seq !== requestSeq) {
         return
       }
 
+      presentError(error)
       params.failCallback()
     }
   }

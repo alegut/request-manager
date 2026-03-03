@@ -1,6 +1,7 @@
 import type { UsersApi } from '../infrastructure/users.api'
 import { USERS_SEARCH_KEY } from '../infrastructure/users.api'
 import type { RequestManager } from '@/shared/net/request-manager'
+import { DomainError } from '@/shared/errors/domain-error'
 import type {
   DebounceScheduler,
   CancelFn,
@@ -39,8 +40,14 @@ export const createSearchUsersUseCase = (deps: {
         try {
           const result = await deps.api.search(query)
           resolve(result)
-        } catch (e) {
-          reject(e)
+        } catch {
+          reject(
+            new DomainError('Failed to search users', 'NETWORK_ERROR', {
+              domain: 'users',
+              useCase: 'searchUsers',
+              params: { query },
+            }),
+          )
         }
       })
     })

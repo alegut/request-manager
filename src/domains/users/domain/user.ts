@@ -1,6 +1,6 @@
-import type { Brand } from './brand'
+import type { Opaque } from '@/shared/types/opaque'
 
-export type UserId = Brand<number, 'UserId'>
+export type UserId = Opaque<number, 'UserId'>
 
 export type User = {
   id: UserId
